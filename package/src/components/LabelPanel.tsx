@@ -589,7 +589,10 @@ function LabelPanelImpl({
             style={{
               width: "100%",
               boxSizing: "border-box",
-              padding: "5px 8px 5px 26px",
+              // 26px on both sides: the search icon sits in the left gutter and
+              // the clear button in the right one, so a long filter stops short
+              // of the ✕ instead of running underneath it.
+              padding: "5px 26px 5px 26px",
               background: "var(--ae-bg-elevated)",
               border: "1px solid var(--ae-border)",
               borderRadius: 5,
@@ -605,6 +608,8 @@ function LabelPanelImpl({
           {query && (
             <button
               onClick={() => setQuery("")}
+              aria-label="Clear filter"
+              title="Clear filter"
               style={{
                 position: "absolute",
                 right: 6,
