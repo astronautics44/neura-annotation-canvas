@@ -2,6 +2,19 @@
 
 All notable changes to `@astronautics44/neura-annotation-canvas`.
 
+## 2.8.2
+
+A long filter in the annotations panel no longer hides its clear button. No
+prop or type changed.
+
+### Fixed
+
+- **The filter's text stops short of the `✕`.** The input was padded 8px on
+  the right while the clear button sits over that edge, so a filter longer than
+  the box ran underneath the button and all but hid it. The right side is now
+  padded like the left, where the search icon sits.
+- The clear button is named "Clear filter" for screen readers and on hover.
+
 ## 2.8.1
 
 Bold marks, so class colours are easier to tell apart. Behind
