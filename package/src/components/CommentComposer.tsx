@@ -1,6 +1,8 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
+import type { CommentInputControls } from "../types/comments";
+import { placeCommentBox } from "./commentBoxPlacement";
 
 interface Props {
   position: { x: number; y: number };
@@ -10,6 +12,8 @@ interface Props {
   targetColor?: string;
   onSubmit: (text: string) => void;
   onCancel: () => void;
+  /** The consumer's own input, in place of the plain text box and its buttons. */
+  renderInput?: ((controls: CommentInputControls) => React.ReactNode) | undefined;
 }
 
 const WIDTH = 244;
@@ -20,14 +24,38 @@ const WIDTH = 244;
  * Deliberately the whole of the package's comment *content* surface: one text
  * box to start a thread. Reading a thread, replying to it and resolving it are
  * the consumer's — the canvas shows a marker and says which thread it is.
+ *
+ * With `renderInput` the text box is the consumer's too, and what stays here is
+ * the frame: where it sits, what it is a comment on, Escape and clicking away.
  */
-export function CommentComposer({ position, targetLabel, targetColor, onSubmit, onCancel }: Props) {
+export function CommentComposer({ position, targetLabel, targetColor, onSubmit, onCancel, renderInput }: Props) {
   const [text, setText] = useState("");
-  const inputRef = useRef<HTMLTextAreaElement>(null);
   const wrapperRef = useRef<HTMLDivElement>(null);
+  const [placed, setPlaced] = useState({ left: position.x + 12, top: position.y - 12 });
+
+  // Measured, because a consumer's input can grow while it is open (a list of
+  // names under an `@`) and must not grow out of the canvas.
+  useLayoutEffect(() => {
+    const el = wrapperRef.current;
+    const area = el?.offsetParent;
+    if (!el || !area) return;
+    const place = () => {
+      const next = placeCommentBox(
+        { x: position.x, y: position.y },
+        { width: el.offsetWidth, height: el.offsetHeight },
+        { width: area.clientWidth, height: area.clientHeight },
+      );
+      setPlaced((was) => (was.left === next.left && was.top === next.top ? was : next));
+    };
+    place();
+    const watcher = new ResizeObserver(place);
+    watcher.observe(el);
+    watcher.observe(area);
+    return () => watcher.disconnect();
+  }, [position.x, position.y]);
 
   useEffect(() => {
-    const el = inputRef.current;
+    const el = wrapperRef.current?.querySelector<HTMLElement>("textarea, input, [contenteditable='true']");
     if (!el) return;
     el.focus();
     // The click or keystroke that opened this box is still in flight, and the
@@ -63,15 +91,22 @@ export function CommentComposer({ position, targetLabel, targetColor, onSubmit, 
       ref={wrapperRef}
       style={{
         position: "absolute",
-        left: Math.min(position.x + 12, window.innerWidth - WIDTH - 10),
-        top: Math.max(position.y - 12, 8),
-        width: WIDTH,
+        left: placed.left,
+        top: placed.top,
+        ...(renderInput ? { minWidth: WIDTH } : { width: WIDTH }),
         background: "var(--ae-bg-surface)",
         border: "1px solid var(--ae-border)",
         borderRadius: 6,
         boxShadow: "0 8px 24px rgba(0,0,0,0.5)",
         zIndex: 200,
         overflow: "hidden",
+      }}
+      // Keystrokes must not reach the canvas' window-level shortcuts, or
+      // typing "b" would switch to the bbox tool mid-sentence.
+      onKeyDown={(e) => {
+        e.stopPropagation();
+        // An input that used Escape itself, to close a list say, has said so.
+        if (e.key === "Escape" && !e.defaultPrevented) { e.preventDefault(); onCancel(); }
       }}
     >
       <div style={{ display: "flex", alignItems: "center", gap: 6, padding: "6px 10px", borderBottom: "1px solid var(--ae-border-subtle)" }}>
@@ -83,16 +118,12 @@ export function CommentComposer({ position, targetLabel, targetColor, onSubmit, 
         </span>
       </div>
 
+      {renderInput ? renderInput({ submit: onSubmit, cancel: onCancel }) : (
       <div style={{ padding: "8px 10px" }}>
         <textarea
-          ref={inputRef}
           value={text}
           onChange={(e) => setText(e.target.value)}
-          // Keystrokes must not reach the canvas' window-level shortcuts, or
-          // typing "b" would switch to the bbox tool mid-sentence.
           onKeyDown={(e) => {
-            e.stopPropagation();
-            if (e.key === "Escape") { e.preventDefault(); onCancel(); return; }
             if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) { e.preventDefault(); submit(); }
           }}
           placeholder="Write a comment…"
@@ -141,6 +172,7 @@ export function CommentComposer({ position, targetLabel, targetColor, onSubmit, 
           </span>
         </div>
       </div>
+      )}
     </div>
   );
 }
