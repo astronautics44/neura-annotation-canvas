@@ -53,6 +53,14 @@ export interface CommentDraft {
   screenPos: { x: number; y: number };
 }
 
+/** What a consumer's own comment input is handed by `renderCommentInput`. */
+export interface CommentInputControls {
+  /** Create the comment. Blank text is ignored. Reaches you as `draft.text`. */
+  submit: (text: string) => void;
+  /** Close the box and create nothing. */
+  cancel: () => void;
+}
+
 /**
  * An undo/redo step the canvas cannot perform itself.
  *

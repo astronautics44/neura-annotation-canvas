@@ -55,11 +55,9 @@ export function DrawingScaleEditor({ initialScale, onConfirm, onCancel }: Props)
       style={{
         display: "flex",
         alignItems: "center",
-        flexWrap: "wrap",
         gap: 4,
         borderLeft: "1px solid var(--ae-border)",
         paddingLeft: 8,
-        maxWidth: 420,
       }}
       onSubmit={submit}
     >
@@ -133,10 +131,6 @@ export function DrawingScaleEditor({ initialScale, onConfirm, onCancel }: Props)
         ))}
       </select>
 
-      {error && (
-        <span style={{ fontSize: 10, color: "var(--ae-danger)", flexBasis: "100%" }}>{error}</span>
-      )}
-
       <button
         type="submit"
         title="Apply scale"
@@ -161,6 +155,11 @@ export function DrawingScaleEditor({ initialScale, onConfirm, onCancel }: Props)
           <line x1="14" y1="2" x2="2" y2="14" />
         </svg>
       </button>
+
+      {/* On the same line: the bar is one line tall, and a second one hid the inputs. */}
+      {error && (
+        <span role="alert" style={{ fontSize: 11, color: "var(--ae-danger)", whiteSpace: "nowrap" }}>{error}</span>
+      )}
     </form>
   );
 }

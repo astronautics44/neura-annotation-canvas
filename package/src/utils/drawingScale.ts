@@ -29,9 +29,20 @@ export interface ScaleEditForm {
   realInches: string;
 }
 
+/**
+ * The whole text has to be an amount: `3`, `0.25`, `1/4` or `1 1/2`. Reading only
+ * the front of it took `11/8"=1'` as 11 and `1 1/2` as 1, both without a word.
+ */
 export function parseScaleAmount(text: string): number | null {
   const t = text.trim();
   if (!t) return null;
+  const mixed = /^(\d+)(?:\s+|\s*-\s*)(\d+)\s*\/\s*(\d+)$/.exec(t);
+  if (mixed) {
+    const den = Number(mixed[3]);
+    if (den <= 0) return null;
+    const v = Number(mixed[1]) + Number(mixed[2]) / den;
+    return v > 0 ? v : null;
+  }
   const frac = /^(\d+(?:\.\d+)?)\s*\/\s*(\d+(?:\.\d+)?)$/.exec(t);
   if (frac) {
     const num = Number(frac[1]);
@@ -40,8 +51,15 @@ export function parseScaleAmount(text: string): number | null {
     const v = num / den;
     return v > 0 ? v : null;
   }
-  const n = parseFloat(t);
+  if (!/^(?:\d+\.?\d*|\.\d+)$/.test(t)) return null;
+  const n = Number(t);
   return Number.isFinite(n) && n > 0 ? n : null;
+}
+
+/** The inches beside a foot amount, where blank and zero are both ordinary. */
+function parseExtraInches(text: string | undefined): number | null {
+  const t = (text ?? "").trim();
+  return t === "" || /^0+(?:\.0*)?$/.test(t) ? 0 : parseScaleAmount(t);
 }
 
 function sideToInches(amount: number, unit: ScaleSideUnit, extraInches = 0): number {
@@ -109,8 +127,8 @@ export function buildDrawingScale(
   const r = parseScaleAmount(real.amount);
   if (p === null || r === null) return null;
 
-  const extraIn = real.unit === "ft" ? parseScaleAmount(real.inches ?? "0") ?? 0 : 0;
-  if (extraIn < 0) return null;
+  const extraIn = real.unit === "ft" ? parseExtraInches(real.inches) : 0;
+  if (extraIn === null) return null;
 
   const paperIn = sideToInches(p, paper.unit);
   const realIn = sideToInches(r, real.unit, extraIn);

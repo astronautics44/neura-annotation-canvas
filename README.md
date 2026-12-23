@@ -1157,6 +1157,7 @@ rule draws.
 | `enableComments`    | `boolean`                                                | Master switch. **Default `false`** — off, nothing renders at all.      |
 | `comments`          | `CommentAnchor[]`                                        | Display-only and controlled. The canvas never mutates it.             |
 | `onCommentCreate`   | `(draft: CommentDraft) => void \| Promise<unknown>`      | The user wrote a comment. `draft.text` is what they typed.            |
+| `renderCommentInput` | `(controls: CommentInputControls) => ReactNode`         | Your own input for a new comment, given `submit(text)` and `cancel()`. Omit for the plain box. |
 | `onCommentSelect`   | `(id: string \| null, screenPos?: {x,y}) => void`        | A marker was clicked. `screenPos` anchors your thread popover.        |
 | `onCommentDelete`   | `(id: string) => void`                                   | Thread id, not message id. Wiring this makes deletion appear on markers. |
 | `onCommentUndo`     | `(op: CommentUndoOp) => void`                            | Apply an undo/redo step. Requires you to soft-delete.                 |

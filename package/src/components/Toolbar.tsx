@@ -86,6 +86,8 @@ function ToolButton({ def, isActive, disabled, tooltip, onMouseEnter, onMouseLea
   return (
     <div style={{ position: "relative" }}>
       <button
+        type="button"
+        aria-label={def.label}
         disabled={disabled}
         onClick={onClick}
         onMouseEnter={onMouseEnter}

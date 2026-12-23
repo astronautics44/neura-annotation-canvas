@@ -14,7 +14,7 @@ import type { Stage as StageType } from "konva/lib/Stage";
 import { Stage, Layer, Image as KonvaImage, Rect, Line, Circle, Ellipse, Group, Shape, Text } from "react-konva";
 import useImage from "use-image";
 import type { AnnotationGroup, CanonicalAnnotation, LabelMap, SymbolSize, ToolType } from "../types/canonical";
-import type { CommentAnchor, CommentDraft, CommentTarget, CommentUndoOp } from "../types/comments";
+import type { CommentAnchor, CommentDraft, CommentInputControls, CommentTarget, CommentUndoOp } from "../types/comments";
 import type { ThemeVars } from "../theme";
 import { resolveTheme, themeToCssVars } from "../theme";
 import { newId } from "../utils/ids";
@@ -186,6 +186,14 @@ interface Props {
    * when `comments` changes identity, on Escape, or on a tool change.
    */
   onCommentCreate?: (draft: CommentDraft) => void | Promise<unknown>;
+  /**
+   * Your own input for a new comment, in place of the plain text box and its
+   * buttons: one that can tag people, for example. The canvas keeps the frame
+   * around it, focuses its first field, keeps its keystrokes off the canvas'
+   * shortcuts, and closes it on Escape or a click elsewhere. An input that uses
+   * Escape itself calls `preventDefault()`. Leave it out for the plain box.
+   */
+  renderCommentInput?: (controls: CommentInputControls) => React.ReactNode;
   /**
    * A marker was clicked, or the selection was cleared. `screenPos` is the
    * marker's position in container-relative px, for anchoring a thread popover.
@@ -547,6 +555,7 @@ export function AnnotationCanvas({
   enableComments = false,
   comments,
   onCommentCreate,
+  renderCommentInput,
   onCommentSelect,
   onCommentDelete,
   onCommentUndo,
@@ -829,8 +838,9 @@ export function AnnotationCanvas({
     setDraftComment(null);
   }, []);
 
-  const submitComment = useCallback((text: string) => {
-    if (!pendingComment) return;
+  const submitComment = useCallback((written: string) => {
+    const text = written.trim();
+    if (!pendingComment || !text) return;
     const draft: CommentDraft = {
       id: newId(),
       target: pendingComment.target,
@@ -2818,6 +2828,7 @@ export function AnnotationCanvas({
                 {...(ann && (groupColorOf(ann) ?? lm?.color) ? { targetColor: (groupColorOf(ann) ?? lm?.color)! } : {})}
                 onSubmit={submitComment}
                 onCancel={cancelComment}
+                renderInput={renderCommentInput}
               />
             );
           })()}
