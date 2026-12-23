@@ -2,6 +2,29 @@
 
 All notable changes to `@astronautics44/neura-annotation-canvas`.
 
+## 2.9.0
+
+An app can supply its own input for a new comment, the scale editor refuses text
+that is not an amount, and the tool rail's buttons have names. One prop added,
+none changed.
+
+### Added
+
+- **`renderCommentInput`** replaces the plain text box in the new-comment box
+  with the app's own, which is handed `submit(text)` and `cancel()`. Without it
+  the box is as before. `CommentInputControls` is exported.
+- The scale editor reads mixed fractions: `1 1/2` and `1-1/2`.
+
+### Fixed
+
+- **The scale editor refuses a paper, real or inches amount that is not wholly a
+  number.** It read the number at the front and dropped the rest, so `11/8"=1'`
+  was applied as 11, and `1 1/2` as 1.
+- **The scale editor's error sits beside its inputs.** It took a second line in a
+  bar one line tall, which pushed the inputs out of sight.
+- **Every button in the tool rail has an accessible name**, matching its tooltip.
+- The new-comment box stays inside the canvas near its right and bottom edges.
+
 ## 2.8.2
 
 A long filter in the annotations panel no longer hides its clear button. No
